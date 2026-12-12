@@ -16,5 +16,19 @@ int main()
 {
     setlocale(LC_ALL, "RUS");
 
+    Event event;
+
+    printf("Введите событие:\n");
+
+    scanf("%d:%d %d %d %d", &event.h, &event.m,
+        &event.node, &event.objects, &event.errors);
+
+    printf("Время: %02d:%02d\n", event.h, event.m);
+    printf("Номер узла: %d\n", event.node);
+    printf("Количество объектов: %d\n", event.objects);
+    printf("Количество ошибок: %d\n", event.errors);
+
+
+
     return 0;
 }
