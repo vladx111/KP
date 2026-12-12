@@ -1,4 +1,4 @@
-#define _CRT_SECURE_NO_WARNINGS
+п»ї#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <locale.h>
 
@@ -18,15 +18,15 @@ int main()
 
     Event event;
 
-    printf("Введите событие:\n");
+    printf("Р’РІРµРґРёС‚Рµ СЃРѕР±С‹С‚РёРµ:\n");
 
     scanf("%d:%d %d %d %d", &event.h, &event.m,
         &event.node, &event.objects, &event.errors);
 
-    printf("Время: %02d:%02d\n", event.h, event.m);
-    printf("Номер узла: %d\n", event.node);
-    printf("Количество объектов: %d\n", event.objects);
-    printf("Количество ошибок: %d\n", event.errors);
+    printf("Р’СЂРµРјСЏ: %02d:%02d\n", event.h, event.m);
+    printf("РќРѕРјРµСЂ СѓР·Р»Р°: %d\n", event.node);
+    printf("РљРѕР»РёС‡РµСЃС‚РІРѕ РѕР±СЉРµРєС‚РѕРІ: %d\n", event.objects);
+    printf("РљРѕР»РёС‡РµСЃС‚РІРѕ РѕС€РёР±РѕРє: %d\n", event.errors);
 
 
 
