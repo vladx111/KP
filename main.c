@@ -18,18 +18,45 @@ int main()
     setlocale(LC_ALL, "RUS");
 
     Event event;
+    int result;
+    FILE* input;
 
     printf("Введите событие:\n");
 
-    scanf("%d:%d %d %d %d", &event.h, &event.m,
+    result = scanf("%d:%d %d %d %d", &event.h, &event.m,
         &event.node, &event.objects, &event.errors);
 
-    printf("Время: %02d:%02d\n", event.h, event.m);
-    printf("Номер узла: %d\n", event.node);
-    printf("Количество объектов: %d\n", event.objects);
-    printf("Количество ошибок: %d\n", event.errors);
-
-
+    if (result == 5 && checkEvent(event) == 1)
+    {
+        printf("Время: %02d:%02d\n", event.h, event.m);
+        printf("Номер узла: %d\n", event.node);
+        printf("Количество объектов: %d\n", event.objects);
+        printf("Количество ошибок: %d\n", event.errors);
+    }
+    else
+    {
+        printf("Ошибка ввода\n");
+    }
 
     return 0;
+}
+
+int checkEvent(Event event)
+{
+    if (event.h < 0 || event.h > 23)
+        return 0;
+
+    if (event.m < 0 || event.m > 59)
+        return 0;
+
+    if (event.node < 0)
+        return 0;
+
+    if (event.objects < 0)
+        return 0;
+
+    if (event.errors < 0)
+        return 0;
+
+    return 1;
 }
