@@ -21,6 +21,14 @@ int main()
     int result;
     FILE* input;
 
+    input = fopen("input.txt", "r");
+
+    if (input == NULL)
+    {
+        printf("Ошибка открытия файла\n");
+        return 1;
+    }
+
     printf("Введите событие:\n");
 
     result = scanf("%d:%d %d %d %d", &event.h, &event.m,
@@ -37,7 +45,7 @@ int main()
     {
         printf("Ошибка ввода\n");
     }
-
+    fclose(input);
     return 0;
 }
 
