@@ -20,6 +20,7 @@ int main()
     Event event;
     int result;
     FILE* input;
+    char line[100];
 
     input = fopen("input.txt", "r");
 
@@ -29,10 +30,11 @@ int main()
         return 1;
     }
 
-    printf("Введите событие:\n");
-
-    result = scanf("%d:%d %d %d %d", &event.h, &event.m,
-        &event.node, &event.objects, &event.errors);
+    while (fgets(line, 100, input) != NULL)
+    {
+        result = sscanf(line, "%d:%d %d %d %d",
+            &event.h, &event.m, &event.node,
+            &event.objects, &event.errors);
 
     if (result == 5 && checkEvent(event) == 1)
     {
@@ -44,6 +46,7 @@ int main()
     else
     {
         printf("Ошибка ввода\n");
+    }
     }
     fclose(input);
     return 0;
