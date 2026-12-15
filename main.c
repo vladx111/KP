@@ -1,6 +1,7 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <locale.h>
+#define MAX_EVENTS 150
 
 typedef struct
 {
@@ -20,6 +21,8 @@ int main()
     setlocale(LC_ALL, "RUS");
 
     Event event;
+    Event buffer[MAX_EVENTS];
+    int count = 0;
     int result;
     FILE* input;
     char line[100];
