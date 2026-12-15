@@ -17,6 +17,7 @@ int readEvent(char line[], Event* event);
 int readEvent(char line[], Event* event);
 int timeDifference(Event first, Event last);
 int shouldArchive(Event buffer[], int count);
+int isDuplicate(Event a, Event b);
 
 int main()
 {
@@ -115,7 +116,7 @@ int timeDiffernce(Event first, Event last) {
     if (difference < 0) {
         difference = difference + 1440;
     }
-
+    return difference;
 
 }
 
@@ -146,4 +147,16 @@ int shouldArchive(Event buffer[], int count) {
     else 
         return 0
     
+}
+
+int isDuplicate(Event a, Event b)
+{
+    if (a.node == b.node && a.objects == b.objects)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
 }
