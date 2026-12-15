@@ -15,6 +15,7 @@ typedef struct
 int checkEvent(Event event);
 int readEvent(char line[], Event* event);
 int readEvent(char line[], Event* event);
+int timeDifference(Event first, Event last);
 
 int main()
 {
@@ -58,6 +59,9 @@ int main()
     }
     fclose(input);
     printf("Количество записей в буфере : %d\n", count);
+    if (count < 0) {
+        printf("Прошло минут %d\n", timeDiffernce(buffer[0], buffer[count - 1]));
+    }
     return 0;
 }
 
@@ -89,4 +93,22 @@ int readEvent(char line[], Event* event)
         &event->objects, &event->errors);
 
     return result;
+}
+
+int timeDiffernce(Event first, Event last) {
+
+    int time1;
+    int time2;
+    int difference;
+
+    time1 = first.h * 60 + first.m;
+    time2 = last.h * 60 + last.m;
+
+    difference = time1 - time2;
+    
+    if (difference < 0) {
+        difference = difference + 1440;
+    }
+
+
 }
