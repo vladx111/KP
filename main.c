@@ -12,6 +12,8 @@ typedef struct
 } Event;
 
 int checkEvent(Event event);
+int readEvent(char line[], Event* event);
+int readEvent(char line[], Event* event);
 
 int main()
 {
@@ -32,9 +34,7 @@ int main()
 
     while (fgets(line, 100, input) != NULL)
     {
-        result = sscanf(line, "%d:%d %d %d %d",
-            &event.h, &event.m, &event.node,
-            &event.objects, &event.errors);
+        result = readEvent(line, &event);
 
     if (result == 5 && checkEvent(event) == 1)
     {
@@ -70,4 +70,14 @@ int checkEvent(Event event)
         return 0;
 
     return 1;
+}
+int readEvent(char line[], Event* event)
+{
+    int result;
+
+    result = sscanf(line, "%d:%d %d %d %d",
+        &event->h, &event->m, &event->node,
+        &event->objects, &event->errors);
+
+    return result;
 }
