@@ -41,10 +41,15 @@ int main()
 
     if (result == 5 && checkEvent(event) == 1)
     {
-        printf("Время: %02d:%02d\n", event.h, event.m);
-        printf("Номер узла: %d\n", event.node);
-        printf("Количество объектов: %d\n", event.objects);
-        printf("Количество ошибок: %d\n", event.errors);
+        if (count < MAX_EVENTS)
+        {
+            buffer[count] = event;
+            count++;
+        }
+        else {
+            printf("Буфер заполнен\n");
+            break;
+        }
     }
     else
     {
@@ -52,6 +57,7 @@ int main()
     }
     }
     fclose(input);
+    printf("Количество записей в буфере : %d\n", count);
     return 0;
 }
 
