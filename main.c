@@ -18,6 +18,7 @@ int readEvent(char line[], Event* event);
 int timeDifference(Event first, Event last);
 int shouldArchive(Event buffer[], int count);
 int isDuplicate(Event a, Event b);
+int filterDuplicates(Event buffer[], Event archive[], int count);
 
 int main()
 {
@@ -25,10 +26,13 @@ int main()
 
     Event event;
     Event buffer[MAX_EVENTS];
+    Event archive[MAX_EVENTS];
+    int archiveCount = 0;
     int count = 0;
     int result;
     FILE* input;
     char line[100];
+
 
     input = fopen("input.txt", "r");
 
@@ -69,6 +73,13 @@ int main()
     if (count < 0) {
         printf("Прошло минут %d\n", timeDiffernce(buffer[0], buffer[count - 1]));
     }
+    archiveCount = filterDuplicates(buffer, archive, count);
+
+    printf("Количество удаленных дубликатов: %d\n",
+        count - archiveCount);
+
+    printf("Количество уникальных записей: %d\n",
+        archiveCount);
     return 0;
 }
 
@@ -159,4 +170,33 @@ int isDuplicate(Event a, Event b)
     {
         return 0;
     }
+}
+
+int filterDuplicates(Event buffer[], Event archive[], int count)
+{
+    int i, j;
+    int duplicate;
+    int archiveCount = 0;
+
+    for (i = 0; i < count; i++)
+    {
+        duplicate = 0;
+
+        for (j = 0; j < archiveCount; j++)
+        {
+            if (isDuplicate(buffer[i], archive[j]) == 1)
+            {
+                duplicate = 1;
+                break;
+            }
+        }
+
+        if (duplicate == 0)
+        {
+            archive[archiveCount] = buffer[i];
+            archiveCount++;
+        }
+    }
+
+    return archiveCount;
 }
