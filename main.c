@@ -16,6 +16,7 @@ int checkEvent(Event event);
 int readEvent(char line[], Event* event);
 int readEvent(char line[], Event* event);
 int timeDifference(Event first, Event last);
+int shouldArchive(Event buffer[], int count);
 
 int main()
 {
@@ -46,6 +47,11 @@ int main()
         {
             buffer[count] = event;
             count++;
+            if (shouldArchive(buffer, count) == 1) {
+                printf("Условия архивации выполнены\n");
+                break;
+
+            }
         }
         else {
             printf("Буфер заполнен\n");
@@ -111,4 +117,33 @@ int timeDiffernce(Event first, Event last) {
     }
 
 
+}
+
+int shouldArchive(Event buffer[], int count) {
+    int conditions = 0;
+    int time;
+    int percent;
+
+    if (count == 0)
+        return 0;
+
+    time = timeDifference(buffer[0], buffer[count - 1]);
+
+    percent = count * 100 / MAX_EVENTS;
+    
+    if (time >= 30) {
+        conditions++;
+
+    }
+    if (count >= 100) {
+        conditions++;
+    }
+    if (percent >= 70) {
+        conditions++;
+    }
+    if (conditions >= 2) 
+        return 1;
+    else 
+        return 0
+    
 }
