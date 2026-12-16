@@ -33,6 +33,10 @@ int main()
     FILE* input;
     FILE* output;
     char line[100];
+    int received = 0;
+    int total = 0;
+    int written = 0;
+    int duplicates = 0;
 
 
     input = fopen("input.txt", "r");
@@ -53,6 +57,7 @@ int main()
 
     while (fgets(line, 100, input) != NULL)
     {
+        received++;
         result = readEvent(line, &event);
 
     if (result == 5 && checkEvent(event) == 1)
@@ -61,10 +66,22 @@ int main()
         {
             buffer[count] = event;
             count++;
-            if (shouldArchive(buffer, count) == 1) {
-                printf("Условия архивации выполнены\n");
-                break;
+            total++;
+            if (shouldArchive(buffer, count) == 1)
+            {
+                archiveCount = saveBuffer(output, buffer, count);
 
+                if (archiveCount == -1)
+                {
+                    printf("Ошибка записи в архив\n");
+                    fclose(input);
+                    fclose(output);
+                    return 1;
+                }
+
+                written = written + archiveCount;
+
+                count = 0;
             }
         }
         else {
@@ -78,29 +95,34 @@ int main()
     }
     }
     fclose(input);
-    printf("Количество записей в буфере : %d\n", count);
-    if (count < 0) {
-        printf("Прошло минут %d\n", timeDiffernce(buffer[0], buffer[count - 1]));
-    }
-    archiveCount = saveBuffer(output, buffer, count);
 
-    if (archiveCount == -1)
+    if (count > 0)
     {
-        printf("Ошибка записи в архив\n");
-        fclose(output);
-        return 1;
+        archiveCount = saveBuffer(output, buffer, count);
+
+        if (archiveCount == -1)
+        {
+            printf("Ошибка записи в архив\n");
+            fclose(output);
+            return 1;
+        }
+
+        written = written + archiveCount;
     }
 
-    printf("Количество удаленных дубликатов: %d\n",
-        count - archiveCount);
-
-    printf("Количество уникальных записей: %d\n",
-        archiveCount);
-    if (fclose(output) != 0)
-    {
+    if (fclose(output) != 0){
+    
         printf("Ошибка сохранения архива\n");
         return 1;
     }
+
+    duplicates = total - written;
+
+    printf("Получено сообщений: %d\n", received);
+    printf("Записей до фильтрации: %d\n", total);
+    printf("Удалено дубликатов: %d\n", duplicates);
+    printf("Записано в архив: %d\n", written);
+
     return 0;
 }
 
