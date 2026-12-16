@@ -19,6 +19,7 @@ int timeDifference(Event first, Event last);
 int shouldArchive(Event buffer[], int count);
 int isDuplicate(Event a, Event b);
 int filterDuplicates(Event buffer[], Event archive[], int count);
+int saveBuffer(FILE* output, Event buffer[], int count);
 
 int main()
 {
@@ -26,7 +27,6 @@ int main()
 
     Event event;
     Event buffer[MAX_EVENTS];
-    Event archive[MAX_EVENTS];
     int archiveCount = 0;
     int count = 0;
     int result;
@@ -82,7 +82,14 @@ int main()
     if (count < 0) {
         printf("Прошло минут %d\n", timeDiffernce(buffer[0], buffer[count - 1]));
     }
-    archiveCount = filterDuplicates(buffer, archive, count);
+    archiveCount = saveBuffer(output, buffer, count);
+
+    if (archiveCount == -1)
+    {
+        printf("Ошибка записи в архив\n");
+        fclose(output);
+        return 1;
+    }
 
     printf("Количество удаленных дубликатов: %d\n",
         count - archiveCount);
@@ -209,6 +216,30 @@ int filterDuplicates(Event buffer[], Event archive[], int count)
         {
             archive[archiveCount] = buffer[i];
             archiveCount++;
+        }
+    }
+
+    return archiveCount;
+}
+
+int saveBuffer(FILE* output, Event buffer[], int count)
+{
+    Event archive[MAX_EVENTS];
+    int archiveCount;
+    int i;
+
+    archiveCount = filterDuplicates(buffer, archive, count);
+
+    for (i = 0; i < archiveCount; i++)
+    {
+        if (fprintf(output, "%02d:%02d %02d %d %d\n",
+            archive[i].h,
+            archive[i].m,
+            archive[i].node,
+            archive[i].objects,
+            archive[i].errors) < 0)
+        {
+            return -1;
         }
     }
 
