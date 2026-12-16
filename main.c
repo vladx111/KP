@@ -31,6 +31,7 @@ int main()
     int count = 0;
     int result;
     FILE* input;
+    FILE* output;
     char line[100];
 
 
@@ -39,6 +40,14 @@ int main()
     if (input == NULL)
     {
         printf("Ошибка открытия файла\n");
+        return 1;
+    }
+    output = fopen("archive.txt", "w");
+
+    if (output == NULL)
+    {
+        printf("Ошибка создания архивного файла\n");
+        fclose(input);
         return 1;
     }
 
@@ -80,6 +89,11 @@ int main()
 
     printf("Количество уникальных записей: %d\n",
         archiveCount);
+    if (fclose(output) != 0)
+    {
+        printf("Ошибка сохранения архива\n");
+        return 1;
+    }
     return 0;
 }
 
