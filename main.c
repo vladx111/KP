@@ -1,8 +1,10 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <locale.h>
+
 #define MAX_EVENTS 150
 
+// Все поля одного сообщения относятся к одному узлу и моменту времени.
 typedef struct
 {
     int h;
@@ -13,15 +15,16 @@ typedef struct
 } Event;
 
 int checkEvent(Event event);
-int readEvent(char line[], Event* event);
-int readEvent(char line[], Event* event);
+int readEvent(char line[], Event *event);
 int timeDifference(Event first, Event last);
 int shouldArchive(Event buffer[], int count);
 int isDuplicate(Event a, Event b);
 int filterDuplicates(Event buffer[], Event archive[], int count);
-int saveBuffer(FILE* output, Event buffer[], int count);
+int saveBuffer(FILE *output, Event buffer[], int count);
 
-int main()
+// Обрабатывает input.txt и формирует archive.txt.
+// Код 0 означает успех, код 1 сообщает об ошибке работы с файлами.
+int main(void)
 {
     setlocale(LC_ALL, "RUS");
 
@@ -30,24 +33,24 @@ int main()
     int archiveCount = 0;
     int count = 0;
     int result;
-    FILE* input;
-    FILE* output;
+    FILE *input;
+    FILE *output;
     char line[100];
     int received = 0;
     int total = 0;
     int written = 0;
     int duplicates = 0;
 
-
     input = fopen("input.txt", "r");
-
     if (input == NULL)
     {
         printf("Ошибка открытия файла\n");
         return 1;
     }
-    output = fopen("archive.txt", "w");
 
+    // Открываем архив после проверки входного файла, чтобы при
+    // отсутствии input.txt не стереть прежний результат.
+    output = fopen("archive.txt", "w");
     if (output == NULL)
     {
         printf("Ошибка создания архивного файла\n");
@@ -57,45 +60,53 @@ int main()
 
     while (fgets(line, 100, input) != NULL)
     {
+        // Учитываем даже те строки, которые не пройдут проверку.
         received++;
         result = readEvent(line, &event);
 
-    if (result == 5 && checkEvent(event) == 1)
-    {
-        if (count < MAX_EVENTS)
+        // Проверяем значения, только если прочитаны все пять полей.
+        if (result == 5 && checkEvent(event) == 1)
         {
-            buffer[count] = event;
-            count++;
-            total++;
-            if (shouldArchive(buffer, count) == 1)
+            if (count < MAX_EVENTS)
             {
-                archiveCount = saveBuffer(output, buffer, count);
+                buffer[count] = event;
+                count++;
+                total++;
 
-                if (archiveCount == -1)
+                // Пороги проверяем до удаления повторов.
+                if (shouldArchive(buffer, count) == 1)
                 {
-                    printf("Ошибка записи в архив\n");
-                    fclose(input);
-                    fclose(output);
-                    return 1;
+                    archiveCount = saveBuffer(output, buffer, count);
+
+                    if (archiveCount == -1)
+                    {
+                        printf("Ошибка записи в архив\n");
+                        fclose(input);
+                        fclose(output);
+                        return 1;
+                    }
+
+                    written = written + archiveCount;
+
+                    // Новое событие начнёт следующий период.
+                    count = 0;
                 }
-
-                written = written + archiveCount;
-
-                count = 0;
+            }
+            else
+            {
+                printf("Буфер заполнен\n");
+                break;
             }
         }
-        else {
-            printf("Буфер заполнен\n");
-            break;
+        else
+        {
+            printf("Ошибка ввода\n");
         }
     }
-    else
-    {
-        printf("Ошибка ввода\n");
-    }
-    }
+
     fclose(input);
 
+    // Сохраняем остаток, даже если пороги ещё не достигнуты.
     if (count > 0)
     {
         archiveCount = saveBuffer(output, buffer, count);
@@ -110,12 +121,14 @@ int main()
         written = written + archiveCount;
     }
 
-    if (fclose(output) != 0){
-    
+    // Ошибка записи может проявиться при закрытии файла.
+    if (fclose(output) != 0)
+    {
         printf("Ошибка сохранения архива\n");
         return 1;
     }
 
+    // Ошибочные строки не входят в total и не считаются повторами.
     duplicates = total - written;
 
     printf("Получено сообщений: %d\n", received);
@@ -126,26 +139,42 @@ int main()
     return 0;
 }
 
+// Проверяет время и показатели события event.
+// Возвращает 1 для допустимой записи и 0 при первом нарушении.
 int checkEvent(Event event)
 {
     if (event.h < 0 || event.h > 23)
+    {
         return 0;
+    }
 
     if (event.m < 0 || event.m > 59)
+    {
         return 0;
+    }
 
     if (event.node < 0)
+    {
         return 0;
+    }
 
     if (event.objects < 0)
+    {
         return 0;
+    }
 
     if (event.errors < 0)
+    {
         return 0;
+    }
 
     return 1;
 }
-int readEvent(char line[], Event* event)
+
+// Разбирает строку line и записывает поля по адресу event.
+// Результат 5 означает, что прочитаны все поля. Диапазоны
+// значений отдельно проверяет checkEvent.
+int readEvent(char line[], Event *event)
 {
     int result;
 
@@ -156,8 +185,10 @@ int readEvent(char line[], Event* event)
     return result;
 }
 
-int timeDiffernce(Event first, Event last) {
-
+// Возвращает интервал в минутах между событиями first и last.
+// События идут по времени, интервал меньше суток.
+int timeDifference(Event first, Event last)
+{
     int time1;
     int time2;
     int difference;
@@ -165,44 +196,63 @@ int timeDiffernce(Event first, Event last) {
     time1 = first.h * 60 + first.m;
     time2 = last.h * 60 + last.m;
 
-    difference = time1 - time2;
-    
-    if (difference < 0) {
+    difference = time2 - time1;
+
+    // Если время уменьшилось, учитываем переход через полночь.
+    if (difference < 0)
+    {
         difference = difference + 1440;
     }
-    return difference;
 
+    return difference;
 }
 
-int shouldArchive(Event buffer[], int count) {
+// Проверяет count событий в buffer. Возвращает 1, если
+// выполнены хотя бы два условия архивации, иначе 0.
+int shouldArchive(Event buffer[], int count)
+{
     int conditions = 0;
     int time;
     int percent;
 
+    // У пустого буфера нет первой и последней записей.
     if (count == 0)
+    {
         return 0;
+    }
 
     time = timeDifference(buffer[0], buffer[count - 1]);
 
     percent = count * 100 / MAX_EVENTS;
-    
-    if (time >= 30) {
-        conditions++;
 
-    }
-    if (count >= 100) {
+    if (time >= 30)
+    {
         conditions++;
     }
-    if (percent >= 70) {
+
+    if (count >= 100)
+    {
         conditions++;
     }
-    if (conditions >= 2) 
+
+    // При вместимости 150 записей порог равен 105 событиям.
+    if (percent >= 70)
+    {
+        conditions++;
+    }
+
+    if (conditions >= 2)
+    {
         return 1;
-    else 
-        return 0
-    
+    }
+    else
+    {
+        return 0;
+    }
 }
 
+// Возвращает 1 при совпадении узла и числа объектов, иначе 0.
+// Время и число ошибок не участвуют в сравнении a и b.
 int isDuplicate(Event a, Event b)
 {
     if (a.node == b.node && a.objects == b.objects)
@@ -215,6 +265,8 @@ int isDuplicate(Event a, Event b)
     }
 }
 
+// Из count событий buffer копирует в archive первые вхождения.
+// Возвращает число записей, оставшихся после отбора.
 int filterDuplicates(Event buffer[], Event archive[], int count)
 {
     int i, j;
@@ -225,6 +277,7 @@ int filterDuplicates(Event buffer[], Event archive[], int count)
     {
         duplicate = 0;
 
+        // Сравниваем только с уже отобранными событиями.
         for (j = 0; j < archiveCount; j++)
         {
             if (isDuplicate(buffer[i], archive[j]) == 1)
@@ -244,7 +297,9 @@ int filterDuplicates(Event buffer[], Event archive[], int count)
     return archiveCount;
 }
 
-int saveBuffer(FILE* output, Event buffer[], int count)
+// Сохраняет уникальные события из buffer в файл output.
+// Возвращает число записанных событий или -1 при ошибке.
+int saveBuffer(FILE *output, Event buffer[], int count)
 {
     Event archive[MAX_EVENTS];
     int archiveCount;
